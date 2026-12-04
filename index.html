@@ -84,7 +84,7 @@ nav button[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba
 <header><div class="brand"><img class="logo" alt="" src="icon-180.png"><h1>OrAnnonces</h1></div><span class="badge">DÉMO</span></header>
 <div class="mute">PU Prime · compte démo</div>
 <div id="live" role="status">Connexion…</div>
-<div class="panel" id="setup" hidden style="margin-top:12px"><div class="mute">Colle ton lien d'accès (une seule fois).</div><input id="lien" type="password" autocomplete="off" placeholder="https://script.google.com/…" style="width:100%;margin-top:8px;background:#050d1a;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:16px var(--mono)"><button class="btn" id="ok">Connecter</button></div>
+<div class="panel" id="setup" hidden style="margin-top:12px"><div class="mute" id="smsg">Connexion protégée par Face ID.</div><button class="btn" id="fid">Se connecter avec Face ID</button><details id="first" style="margin-top:10px"><summary class="mute">Première activation</summary><input id="lien" type="password" autocomplete="off" placeholder="Lien d'activation" style="width:100%;margin-top:8px;background:#050d1a;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:16px var(--mono)"><button class="btn" id="ok">Activer Face ID</button></details></div>
 
 <section id="tableau">
   <div class="core"><canvas id="orb" aria-hidden="true"></canvas>
@@ -379,23 +379,64 @@ $("rok").addEventListener("click",async()=>{
 });
 
 let lien="",busy=false;
-try{lien=localStorage.getItem("ora_lien")||""}catch(e){}
 const valid=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec#cle=[\w-]{20,}$/.test(u);
-function setup(msg){$("setup").hidden=false;status(msg)}
+function setup(msg){$("setup").hidden=false;$("smsg").textContent=msg;status("Verrouillé")}
 async function connect(){
-  if(!valid(lien))return setup("Lien d'accès à renseigner.");
+  if(!valid(lien)){$("setup").hidden=false;return}
   if(busy)return;busy=true;
   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),20000);
   try{
     const [url,cle]=lien.split("#cle="),r=await fetch(url,{method:"POST",body:JSON.stringify({cle,lire:1}),cache:"no-store",credentials:"omit",signal:stop.signal}),t=(await r.text()).trim();
-    if(t.includes('"cle refusee"'))setup("Lien refusé par le script : recolle-le.");
+    if(t.includes('"cle refusee"')){lien="";setup("Clé refusée par le script : refais la première activation.")}
     else if(t==="AUCUN")status("Connecté. Aucun relevé du VPS depuis 3 jours.");
     else{const d=JSON.parse(t);$("setup").hidden=true;if(live&&d.t<=live.t)render();else take(d)}
   }catch(e){status("Lecture impossible pour l'instant."+(live?" Dernières données conservées.":""))}
   clearTimeout(timer);busy=false;
 }
-$("ok").addEventListener("click",()=>{const u=$("lien").value.trim();if(!valid(u))return status("Ce lien n'a pas la bonne forme.");lien=u;try{localStorage.setItem("ora_lien",u)}catch(e){}$("lien").value="";status("Connexion…");connect()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)connect()});
+const ENC="MMbDt4vSEH2kC/6e+OWch4ZtoUzWv8zx54vz+oZMLFRggJ67J9+dKAIreekFFrnLh/yyIRlKqD8uKZjFnqOjQybc8uNA/28LDKFOPnb4WD49fMbjd+zSfl0+bzSAHZRQKrzIm/WzlMji6OvaLphQ116+M4KMeiBF0xypBvxhP+QrrEeVWLVVKnMX/NrPIA==";
+async function urlDe(cle){
+  const octets=t=>new TextEncoder().encode(t),brut=Uint8Array.from(atob(ENC),c=>c.charCodeAt(0));
+  const k=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",octets("orannonces-url|"+cle)),"AES-GCM",false,["decrypt"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:brut.slice(0,12)},k,brut.slice(12)));
+}
+const lireCle=t=>(String(t).trim().match(/(?:^|#cle=)([\w-]{32})$/)||[])[1]||"";
+const alea=()=>crypto.getRandomValues(new Uint8Array(32));
+async function ouvrir(cle){
+  const url=await urlDe(cle);
+  lien=url+"#cle="+cle;$("setup").hidden=true;status("Connexion…");connect();
+}
+// à activer : lien d'activation (#cle=…) ou ancien lien enregistré par la page
+let aActiver=lireCle(location.hash);
+if(aActiver)history.replaceState(null,"",location.pathname);
+else try{aActiver=lireCle(localStorage.getItem("ora_lien")||"")}catch(e){}
+function pret(){
+  if(!window.PublicKeyCredential){$("fid").hidden=true;return setup("Cet appareil ne gère pas Face ID sur le web.")}
+  $("fid").textContent=aActiver?"Activer Face ID":"Se connecter avec Face ID";
+  setup(aActiver?"Dernière étape : activer Face ID sur cet appareil.":"Connexion protégée par Face ID.");
+}
+async function activer(cle){
+  try{await urlDe(cle)}catch(e){return setup("Ce lien d'activation n'est pas le bon.")}
+  try{
+    await navigator.credentials.create({publicKey:{rp:{name:"OrAnnonces"},user:{id:new TextEncoder().encode(cle),name:"OrAnnonces",displayName:"OrAnnonces"},challenge:alea(),
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"required",requireResidentKey:true,userVerification:"required"}}});
+  }catch(e){return setup("Activation annulée ou impossible ("+e.name+"). Réessaie.")}
+  aActiver="";$("lien").value="";$("first").open=false;$("fid").textContent="Se connecter avec Face ID";
+  try{localStorage.removeItem("ora_lien")}catch(e){}
+  await ouvrir(cle);
+}
+async function deverrouiller(){
+  try{
+    const c=await navigator.credentials.get({publicKey:{challenge:alea(),userVerification:"required"}});
+    await ouvrir(new TextDecoder().decode(c.response.userHandle));
+  }catch(e){setup(e.name==="NotAllowedError"?"Face ID annulé, ou pas encore activé sur cet appareil.":"Connexion impossible ("+e.name+").")}
+}
+$("fid").addEventListener("click",()=>aActiver?activer(aActiver):deverrouiller());
+$("ok").addEventListener("click",()=>{const c=lireCle($("lien").value);if(!c)return setup("Ce lien n'a pas la bonne forme.");activer(c)});
+// plus de 5 minutes en arrière-plan : on reverrouille
+let parti=0;
+document.addEventListener("visibilitychange",()=>{if(document.hidden){parti=Date.now();return}if(lien&&parti&&Date.now()-parti>3e5)location.reload();else connect()});
+pret();
 
 // cœur holographique (décor)
 const cv=$("orb"),g=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
