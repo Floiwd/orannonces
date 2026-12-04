@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OrAnnonces">
+<meta name="theme-color" content="#03060d">
+<title>OrAnnonces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* HUD néon, un seul thème sombre : cœur holographique, compte à rebours, modules, console */
+:root{color-scheme:dark;--bg:#03060d;--panel:rgba(10,22,38,.68);--ink:#dff6ff;--mute:#7595ab;--cy:#22e4ff;--mg:#b366ff;--gr:#35ffa6;--am:#ffc24d;--rd:#ff5d7a;--line:rgba(34,228,255,.22);
+--disp:'Orbitron',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 var(--mono);font-variant-numeric:tabular-nums;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+radial-gradient(90% 55% at 50% 0%,rgba(34,228,255,.17),transparent 70%),radial-gradient(70% 50% at 100% 100%,rgba(179,102,255,.17),transparent 70%),
+linear-gradient(rgba(34,228,255,.055) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(34,228,255,.055) 1px,transparent 1px) 0 0/34px 100%,var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.18) 3px 4px)}
+h1,h2{font-family:var(--disp);margin:0;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+.mute{color:var(--mute);font-size:11.5px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:19px;font-weight:900;letter-spacing:.14em;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(34,228,255,.45))}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{width:42px;height:42px;flex:none;border-radius:10px;box-shadow:0 0 10px rgba(34,228,255,.45)}
+.bot-r summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;font-weight:700}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.fields label{font-size:11px;color:var(--mute);min-width:0}
+.fields input[type=number]{width:100%;box-sizing:border-box;margin-top:4px;background:#050d1a;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px;font:16px var(--mono,monospace)}
+.fields .sw{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink)}.sw input{width:22px;height:22px;accent-color:var(--gr)}
+.btn{display:block;width:100%;margin-top:10px;padding:14px;border-radius:9px;border:1px solid var(--cy);background:rgba(34,228,255,.16);color:#fff;font:700 12px var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.btn.warn{border-color:var(--rd);background:rgba(255,93,122,.14)}.btn:disabled{opacity:.4}.btn[hidden]{display:none}
+.badge{flex:none;border:1px solid var(--am);color:var(--am);border-radius:99px;padding:2px 10px;font:700 10px var(--disp);letter-spacing:.16em}
+h2{display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.24em;color:var(--cy);margin:26px 0 10px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 24px rgba(34,228,255,.07),0 0 22px rgba(0,0,0,.4);
+clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.panel::before{content:"";position:absolute;left:14px;top:0;width:54px;height:2px;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}
+.row>div{min-width:0}.r{text-align:right;flex:none}
+.core{position:relative;height:290px;margin:4px -16px 0}
+.core canvas{display:block;width:100%;height:100%}
+.core .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.mid small{font:500 9.5px var(--disp);letter-spacing:.3em;color:var(--cy)}
+#count{font:900 33px/1.2 var(--disp);color:#fff;text-shadow:0 0 8px var(--cy),0 0 26px var(--cy);white-space:nowrap}
+#days{font:700 13px var(--disp);letter-spacing:.2em;color:var(--mg);min-height:20px}
+.target{text-align:center}.target strong{display:block;font:700 14px var(--disp)}
+.clocks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.clk{border:1px solid var(--line);background:var(--panel);text-align:center;padding:7px 2px;border-radius:6px;min-width:0}
+.clk b{display:block;font:700 13px var(--disp)}.clk span{font-size:9.5px;color:var(--mute);letter-spacing:.08em}
+.clk.open{border-color:var(--gr);box-shadow:inset 0 0 12px rgba(53,255,166,.18)}.clk.open span{color:var(--gr)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats b{display:block;font:700 19px var(--disp);margin:4px 0;color:var(--ink)}
+.bots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bot{padding:12px;min-width:0}.bot strong{font:700 13px var(--disp);letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 9px var(--gr);animation:pulse 1.8s ease-in-out infinite;flex:none}
+@keyframes pulse{50%{opacity:.3}}
+.bot .nx{margin-top:8px;color:var(--cy);font-weight:700;font-size:12px}
+.bar{height:3px;background:rgba(34,228,255,.13);margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mg));box-shadow:0 0 8px var(--cy)}
+.term{font-size:11.5px;line-height:1.75}.term p{margin:0;display:grid;grid-template-columns:86px 1fr;gap:8px}.term p[hidden]{display:none}.term time{color:var(--mute)}.term .ok{color:var(--gr)}.term .ko{color:var(--rd)}
+.cur{display:inline-block;width:7px;height:13px;background:var(--gr);animation:pulse 1s steps(1) infinite;vertical-align:-2px}
+.note{border:1px solid rgba(255,194,77,.4);color:var(--am);padding:10px 12px;font-size:11.5px;margin-top:14px;border-radius:6px}
+#live{margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:11.5px;color:var(--am)}#live.on{color:var(--gr);border-color:var(--gr)}
+.dot.off{background:var(--mute);box-shadow:none;animation:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chips button{font:700 11px var(--disp);letter-spacing:.1em;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:9px 12px}
+.chips button[aria-pressed="true"]{color:var(--bg);background:var(--cy);border-color:var(--cy);box-shadow:0 0 16px var(--cy)}
+button:focus-visible{outline:2px solid var(--mg);outline-offset:2px}
+.ev{display:grid;grid-template-columns:50px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.ev:first-child{border-top:0;padding-top:0}.ev:last-child{padding-bottom:0}
+.ev>strong{font:700 12.5px var(--disp);color:var(--cy)}.ev.off>strong,.ev.off .nm{color:var(--mute)}.ev.past{opacity:.5}
+.tag{display:inline-block;font:700 9.5px var(--disp);letter-spacing:.08em;border:1px solid currentColor;border-radius:3px;padding:0 5px;margin-right:6px;color:var(--mg)}
+.st{font-size:11px;color:var(--gr)}.off .st{color:var(--am)}
+nav{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:rgba(5,12,24,.9);box-shadow:0 0 24px rgba(34,228,255,.2)}
+nav button{flex:auto;min-width:0;font:700 9.5px var(--disp);letter-spacing:.03em;text-transform:uppercase;background:none;border:0;border-radius:9px;color:var(--mute);padding:13px 4px}
+nav button[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba(34,228,255,.28),rgba(179,102,255,.28));text-shadow:0 0 10px var(--cy)}
+</style>
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+</head>
+<body>
+<main>
+<header><div class="brand"><img class="logo" alt="" src="icon-180.png"><h1>OrAnnonces</h1></div><span class="badge">DÉMO</span></header>
+<div class="mute">PU Prime · compte démo</div>
+<div id="live" role="status">Connexion…</div>
+<div class="panel" id="setup" hidden style="margin-top:12px"><div class="mute">Colle ton lien d'accès (une seule fois).</div><input id="lien" type="password" autocomplete="off" placeholder="https://script.google.com/…" style="width:100%;margin-top:8px;background:#050d1a;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:16px var(--mono)"><button class="btn" id="ok">Connecter</button></div>
+
+<section id="tableau">
+  <div class="core"><canvas id="orb" aria-hidden="true"></canvas>
+    <div class="mid"><small>PROCHAINE ANNONCE</small><div id="count"></div><div id="days"></div></div></div>
+  <div class="target"><strong id="nextName"></strong><div class="mute" id="nextBots"></div></div>
+  <div class="clocks" id="clocks"></div>
+
+  <h2>Compte démo</h2>
+  <div class="stats">
+    <div class="panel"><span class="mute">Solde</span><b id="solde">—</b><span class="mute" id="soldeS"></span></div>
+    <div class="panel"><span class="mute">Positions ouvertes</span><b id="pos">—</b><span class="mute" id="posS"></span></div>
+  </div>
+
+  <h2>Les 8 bots</h2>
+  <div class="bots" id="bots"></div>
+  <div class="mute" style="margin-top:8px">Voyant vert : vu par le VPS au dernier relevé attendu (12 min en semaine, 70 min le week-end), gris sinon. La barre se remplit à l'approche de l'annonce (7 jours).</div>
+
+  <h2>Derniers trades clos</h2>
+  <div class="panel term"><div id="clos"><p><time></time><span>En attente du direct</span></p></div></div>
+
+  <h2>Risque et sortie</h2>
+  <div class="panel">
+    <div id="risk"></div>
+    <div class="row"><div>Sortie : stop à 2 × ATR M5, puis stop suiveur à la même distance</div></div>
+  </div>
+  <div class="note">Aucun bot n'a encore été testé sur une vraie annonce. Les seuils du pétrole et des devises sont des estimations. Aucun résultat d'annonce réelle à ce jour.</div>
+</section>
+
+<section id="calendrier" hidden>
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par marché"></div>
+  <div id="list"></div>
+  <p class="mute">Heures de Paris. Annonces à fort impact du calendrier MT5 (relevé du 04/12, complété en direct). Dates et prévisions peuvent changer. Les discours, sommets et adjudications sans chiffre ne sont pas tous listés.</p>
+</section>
+<section id="tests" hidden>
+  <h2>Prochains rendez-vous (Paris)</h2>
+  <div class="panel" id="rdv"></div>
+  <h2>Délai d'un ordre (essai du 04/12, 21:02)</h2>
+  <div class="panel">
+    <div class="row"><div>Fausse annonce → envoi de l'ordre, dont 5 s d'attente voulue</div><div class="r">4,99 s</div></div>
+    <div class="row"><div>Envoi → exécution chez PU Prime</div><div class="r">87 ms</div></div>
+    <div class="row"><div>Total</div><div class="r">5,08 s</div></div>
+    <div class="row"><div>Achat or 0,01 lot : prix demandé / obtenu</div><div class="r">3785,97 / 3785,99</div></div>
+    <div class="row"><div>Spread au moment de l'essai</div><div class="r">0,32 $</div></div>
+    <div class="row"><div>Fermé à la main à 3782,33</div><div class="r">−3,38 €</div></div>
+  </div>
+  <p class="mute">Simulation : le délai d'arrivée d'un vrai résultat n'est pas compris.</p>
+  <h2>Arrivée du résultat dans MT5 (04/12, 21:30)</h2>
+  <div class="panel">
+    <div class="row"><div>Premier résultat après l'heure officielle</div><div class="r">39 s</div></div>
+    <div class="row"><div>Or</div><div class="r">50 s</div></div>
+    <div class="row"><div>Ensuite, un résultat toutes les</div><div class="r">5 à 6 s</div></div>
+    <div class="row"><div>Dernier des 11 résultats</div><div class="r">93 s</div></div>
+  </div>
+  <p class="note">Une seule mesure, sur une petite publication (CFTC). Si les grosses annonces ont le même retard, Or A et Or B entreront en même temps, et au-delà de 90 s aucun bot n'entre.</p>
+  <h2>Lecture directe à la source</h2>
+  <div class="panel">
+    <div class="row"><div>EIA (pétrole) : fichier lu</div><div class="r">375 ms</div></div>
+    <div class="row"><div>BLS (inflation) : page lue</div><div class="r">47 ms</div></div>
+    <div class="row"><div>Ping MT5 : VPS de Paris → PU Prime</div><div class="r">86 ms</div></div>
+  </div>
+  <p class="mute">Temps d'accès un jour sans publication. La vitesse de mise en ligne le jour J reste à mesurer. Le lecteur BLS n'est pas branché aux bots ; le lecteur EIA l'est.</p>
+  <h2>Quand un bot entre</h2>
+  <div class="panel">
+    <div class="row"><div>Annonce à fort impact avec une prévision</div><div class="r">obligatoire</div></div>
+    <div class="row"><div>Signaux contradictoires au même instant</div><div class="r">rien</div></div>
+    <div class="row"><div>Limite après l'annonce</div><div class="r">90 s</div></div>
+    <div class="row"><div>Attente : Or A / tous les autres</div><div class="r">5 s / 0 s</div></div>
+    <div class="row"><div>Or : spread max, mouvement dans le bon sens</div><div class="r">0,80 $ ; 0,50 à 15 $</div></div>
+    <div class="row"><div>Pétrole : spread max, mouvement</div><div class="r">0,08 $ ; 0,05 à 1,50 $</div></div>
+    <div class="row"><div>Devises : spread max, mouvement</div><div class="r">3 pips ; 2 à 40 pips</div></div>
+  </div>
+  <h2>Dans quel sens</h2>
+  <div class="panel">
+    <div class="row"><div>Bon pour le dollar : or, EUR/USD, GBP/USD, AUD/USD</div><div class="r">vente</div></div>
+    <div class="row"><div>Bon pour le dollar : USD/JPY, USD/CAD</div><div class="r">achat</div></div>
+    <div class="row"><div>Stocks de pétrole sous la prévision</div><div class="r">achat pétrole</div></div>
+    <div class="row"><div>Stocks au-dessus de la prévision</div><div class="r">vente pétrole</div></div>
+  </div>
+  <h2>À ne pas faire sur le VPS</h2>
+  <div class="panel">
+    <div class="row"><div>Fermer MT5 ou la session Windows (fermer Windows App sur le Mac ne gêne pas)</div><div class="r">non</div></div>
+    <div class="row"><div>Changer le symbole ou l'unité de temps d'un graphique avec un bot</div><div class="r">non</div></div>
+  </div>
+</section>
+
+<section id="reglages" hidden>
+  <div class="note" id="rstate" role="status">En attente du direct : les réglages sont désactivés.</div>
+  <h2>Réglages des bots</h2>
+  <div id="rlist"></div>
+  <div class="panel" style="margin-top:12px"><div class="row"><div>Risque cumulé sur une annonce US</div><div class="r" id="rtot"></div></div></div>
+  <button class="btn" id="rsend" disabled>Envoyer au VPS</button>
+  <button class="btn warn" id="rpause" disabled>Mettre tous les bots en pause</button>
+  <div class="note" id="rsum" hidden></div>
+  <button class="btn" id="rok" hidden>Confirmer l'envoi</button>
+  <button class="btn" id="rcancel" hidden>Annuler</button>
+  <p class="mute">Compte démo uniquement. Un champ vide garde la valeur d'origine. La pause bloque les nouvelles entrées ; une position déjà ouverte reste gérée par son stop suiveur. Le VPS lit les réglages environ chaque minute.</p>
+</section>
+</main>
+<nav><button id="t-tableau" data-v="tableau">Cockpit</button><button id="t-calendrier" data-v="calendrier">Calendrier</button><button id="t-tests" data-v="tests">Tests</button><button id="t-reglages" data-v="reglages">Réglages</button></nav>
+
+<script>
+const RAW=`2026-12-07 10:15|GBP|0|Discours du gouverneur de la BoE
+2026-12-08 00:50|JPY|1|PIB trimestriel
+2026-12-08 05:30|AUD|0|Décision de taux de la RBA
+2026-12-09 00:50|JPY|1|Masse monétaire L (BoJ)
+2026-12-09 15:45|CAD|0|Décision de taux de la Banque du Canada
+2026-12-09 16:00|USD|1|Ventes de logements anciens
+2026-12-09 16:30|EIA|1|Stocks de pétrole brut (EIA)
+2026-12-09 20:00|USD|0|Décision de taux de la Fed
+2026-12-10 14:30|USD|1|Inflation CPI
+2026-12-11 08:00|GBP|1|PIB mensuel
+2026-12-15 14:30|USD|1|Prix à la production PPI
+2026-12-16 08:00|GBP|1|Inflation CPI
+2026-12-16 14:30|USD|1|Ventes au détail
+2026-12-16 16:30|EIA|0|Stocks de pétrole brut (EIA)
+2026-12-17 11:00|EUR|1|Inflation CPI
+2026-12-17 13:00|GBP|0|Décision de taux de la BoE
+2026-12-17 14:15|EUR|0|Décision de taux de la BCE
+2026-12-17 14:30|USD|1|Indice Fed de Philadelphie
+2026-12-18 03:30|JPY|0|Décision de taux de la BoJ
+2026-12-22 14:15|USD|1|Emploi privé ADP
+2026-12-22 16:00|USD|1|Confiance des consommateurs
+2026-12-23 14:30|USD|1|PIB, Core PCE, biens durables
+2026-12-23 16:00|USD|1|Ventes de logements neufs
+2026-12-23 16:30|EIA|0|Stocks de pétrole brut (EIA)
+2026-12-25 00:30|JPY|1|Inflation de Tokyo
+2026-12-28 00:50|JPY|1|Ventes au détail
+2026-12-30 15:45|USD|1|Baromètre de Chicago
+2026-12-30 16:30|EIA|0|Stocks de pétrole brut (EIA)
+2027-01-05 16:00|USD|1|Offres d'emploi JOLTS
+2027-01-06 16:30|EIA|0|Stocks de pétrole brut (EIA)
+2027-01-07 11:00|EUR|1|Anticipations de prix des consommateurs
+2027-01-08 14:30|USD|1|Emploi (NFP), chômage, salaires
+2027-01-12 16:00|USD|0|Ventes de logements anciens
+2027-01-13 00:50|JPY|0|Masse monétaire L (BoJ)
+2027-01-13 14:30|USD|0|Inflation CPI
+2027-01-13 16:30|EIA|0|Stocks de pétrole brut (EIA)
+2027-01-14 14:30|USD|0|Prix à la production PPI
+2027-01-15 08:00|GBP|0|PIB mensuel
+2027-01-15 14:30|USD|0|Ventes au détail`;
+const BOTS=[["Or A","attend 5 s","or","XAUUSD.s","H1"],["Or B","sans attente","or","XAUUSD.s","M5"],["Pétrole","stocks EIA","pet","USOUSD.s","M5"],["EUR/USD","euro et dollar","eur","EURUSD.s","M5"],["GBP/USD","livre et dollar","gbp","GBPUSD.s","M5"],["USD/JPY","dollar et yen","jpy","USDJPY.s","M5"],["AUD/USD","australien et dollar","aud","AUDUSD.s","M5"],["USD/CAD","dollar et canadien","cad","USDCAD.s","M5"]];
+const WHO={USD:["or","eur","gbp","jpy","aud","cad"],EIA:["or","pet"],EUR:["eur"],GBP:["gbp"],JPY:["jpy"],AUD:["aud"],CAD:["cad"]};
+const LABEL={or:"Or (A et B)",pet:"Pétrole",eur:"EUR/USD",gbp:"GBP/USD",jpy:"USD/JPY",aud:"AUD/USD",cad:"USD/CAD"};
+let live=null;
+const EV=RAW.split("\n").map(l=>{const [d,c,p,n]=l.split("|");return{t:new Date(d.replace(" ","T")+":00+01:00"),c,p:p==="1",n,w:WHO[c]}});
+const f=o=>new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",...o});
+const hm=f({hour:"2-digit",minute:"2-digit"}),day=f({weekday:"long",day:"numeric",month:"long"}),short=f({weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const $=id=>document.getElementById(id),two=n=>String(n).padStart(2,"0");
+let filter="all";
+const upcoming=()=>EV.filter(e=>e.p&&e.t>Date.now()).sort((a,b)=>a.t-b.t);
+
+function tick(){
+  const n=upcoming()[0];
+  if(n){
+    const s=Math.floor((n.t-Date.now())/1000),d=Math.floor(s/86400);
+    $("count").textContent=two(Math.floor(s%86400/3600))+":"+two(Math.floor(s%3600/60))+":"+two(s%60);
+    $("days").textContent=d?"+ "+d+" JOUR"+(d>1?"S":""):"AUJOURD'HUI";
+    $("nextName").textContent=n.c.replace("EIA","USD")+" · "+n.n;
+    $("nextBots").textContent=short.format(n.t)+" · "+n.w.map(k=>LABEL[k]).join(", ");
+  }else{$("count").textContent="--:--:--";$("days").textContent="";$("nextName").textContent="Liste à renouveler";$("nextBots").textContent="Demande à Claude de mettre le calendrier à jour."}
+  // places boursières : horaires locaux habituels, jours fériés non pris en compte
+  $("clocks").innerHTML=[["PARIS","Europe/Paris",9,17.5],["LONDRES","Europe/London",8,16.5],["NEW YORK","America/New_York",9.5,16],["TOKYO","Asia/Tokyo",9,15.5]].map(([name,tz,a,b])=>{
+    const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:tz,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    const h=+p.hour+p.minute/60,open=!/Sat|Sun/.test(p.weekday)&&h>=a&&h<b;
+    return `<div class="clk${open?" open":""}" title="Bourse ${open?"ouverte":"fermée"}"><b>${p.hour}:${p.minute}</b><span>${name}</span></div>`}).join("");
+}
+function bots(){
+  const up=upcoming();
+  $("bots").innerHTML=BOTS.map(([name,info,k,sym,per])=>{const e=up.find(x=>x.w.includes(k)),pct=e?Math.max(4,100-(e.t-Date.now())/6048e3):0;
+    return `<div class="panel bot"><strong><i class="dot${seen(sym,per)?"":" off"}"></i>${name}</strong><div class="mute">${val(BOTS.findIndex(b=>b[0]===name),"actif",1)?info:"EN PAUSE"}</div><div class="nx">${e?short.format(e.t):"à actualiser"}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join("");
+}
+function calendar(){
+  const now=Date.now(),groups={};
+  EV.sort((a,b)=>a.t-b.t).filter(e=>e.t>now-864e5&&(filter==="all"||e.w.includes(filter))).forEach(e=>(groups[day.format(e.t)]??=[]).push(e));
+  $("list").innerHTML=Object.entries(groups).map(([d,l])=>`<h2>${d}</h2><div class="panel">`+l.map(e=>
+    `<div class="ev${e.p?"":" off"}${e.t<now?" past":""}"><strong>${hm.format(e.t)}</strong><div><div class="nm"><span class="tag">${esc(e.c.replace("EIA","USD"))}</span>${esc(e.n)}</div><div class="mute">${e.w.map(k=>LABEL[k]).join(", ")}</div><div class="st">${e.t<now?"Passée":e.p?"Jouable si le résultat est net":"Pas encore de prévision"}</div></div></div>`).join("")+"</div>").join("")||"<p>Aucune annonce à venir dans cette liste.</p>";
+  $("chips").innerHTML=[["all","TOUT"],["or","OR"],["pet","PÉTROLE"],["eur","EUR"],["gbp","GBP"],["jpy","JPY"],["aud","AUD"],["cad","CAD"]].map(([k,l])=>`<button id="f-${k}" data-f="${k}" aria-pressed="${k===filter}">${l}</button>`).join("");
+  $("rdv").innerHTML=upcoming().slice(0,8).map(e=>`<div class="row"><div>${short.format(e.t)} · ${esc(e.c.replace("EIA","USD"))} ${esc(e.n)}</div><div class="r">${e.w.length+(e.w.includes("or")?1:0)} bot${e.w.length+(e.w.includes("or")?1:0)>1?"s":""}</div></div>`).join("")||"<p>Aucun.</p>";
+}
+
+// direct : le script SuiviAppli du VPS envoie un e-mail, lu ici par le connecteur Gmail
+const esc=v=>String(v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const eur=v=>Number(v).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const age=()=>live?Date.now()/1000-live.t:Infinity;
+// le VPS envoie toutes les 5 min en semaine, toutes les 60 min le week-end (jour UTC)
+const limit=()=>[0,6].includes(new Date().getUTCDay())?4200:720;
+const val=(i,n,d)=>{const m=Object.fromEntries(live?.regl||[]),k="ORA_"+IDS[i]+"_"+n;return k in m?+m[k]:d};
+const IDS=["20261204_XAUUSD.s","20261205_XAUUSD.s","20261214_USOUSD.s",...["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD"].map(x=>"20261224_"+x+".s")];
+function risk(){
+  if(!live){$("risk").innerHTML='<div class="row"><div>Risque par position</div><div class="r">—</div></div>';return}
+  const r=IDS.map((_,i)=>val(i,"actif",1)?val(i,"risque",.25):0),nf=v=>String(+v.toFixed(2)).replace(".",",")+" %";
+  const on=r.filter(x=>x),lo=Math.min(...on),hi=Math.max(...on),sum=ix=>ix.reduce((a,i)=>a+r[i],0);
+  $("risk").innerHTML=[["Par position",on.length?(lo===hi?nf(lo):nf(lo)+" à "+nf(hi)):"tous en pause"],["Annonce US, jusqu'à 7 bots",nf(sum([0,1,3,4,5,6,7]))],["Stocks de pétrole EIA, 3 bots",nf(sum([0,1,2]))]].map(([a,b])=>`<div class="row"><div>${a}</div><div class="r">${b}</div></div>`).join("");
+}
+const seen=(sym,per)=>age()<limit()&&live.connecte&&live.algo&&live.bots.some(b=>b[0]===sym&&b[1]===per);
+function status(text,on){$("live").textContent=text;$("live").className=on?"on":""}
+function render(){
+  if(live){
+    const min=Math.max(0,Math.round(age()/60)),fresh=age()<limit();
+    status((fresh?"● EN DIRECT":"▲ DONNÉES ANCIENNES")+" · reçu il y a "+(min<90?min+" min":Math.round(min/60)+" h")+(live.connecte?"":" · MT5 déconnecté")+(live.algo?"":" · trading auto désactivé"),fresh&&live.connecte&&live.algo);
+    $("solde").textContent=eur(live.solde);$("soldeS").textContent="équité "+eur(live.equite);
+    $("pos").textContent=live.pos.length;
+    $("posS").innerHTML=live.pos.map(p=>esc(p[0])+" "+esc(p[1])+" : "+esc(eur(p[3]))).join("<br>")||"aucune";
+    $("clos").innerHTML=live.clos.slice(0,8).reverse().map(c=>`<p><time>${esc(short.format(c[0]*1000).slice(-11))}</time><span class="${c[2]<0?"ko":"ok"}">${esc(c[1])} clôturé : ${esc(eur(c[2]))}</span></p>`).join("")||"<p><time></time><span>Aucun</span></p>";
+  }
+  tick();bots();calendar();risk();settingsState();
+}
+function take(d){
+  if(!Array.isArray(d.cal)||(live&&d.t<=live.t))return;
+  live=d;
+  for(const [sec,c,p,n] of d.cal){
+    if(!WHO[c])continue;
+    const t=new Date(sec*1000),old=EV.find(e=>e.c===c&&Math.abs(e.t-t)<60000);
+    if(old)old.p=!!p;else EV.push({t,c,p:!!p,n:String(n),w:WHO[c]});
+  }
+  render();
+}
+// réglages à distance : la page les envoie au script Google (avec la clé), le VPS les lit
+const SET=[["Or A","20261204","XAUUSD.s",5,.8,.5,15,"$"],["Or B","20261205","XAUUSD.s",0,.8,.5,15,"$"],["Pétrole","20261214","USOUSD.s",0,.08,.05,1.5,"$"],
+  ...["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD"].map(x=>[x.slice(0,3)+"/"+x.slice(3),"20261224",x+".s",0,3,2,40,"pips"])];
+const F=["risque","attente","spread","mouvmin","mouvmax"];
+const defs=b=>[.25,b[3],b[4],b[5],b[6]];
+const bounds=b=>[[.05,1],[0,60],[b[4]*.25,b[4]*3],[0,b[6]],[b[6]*.25,b[6]*3]];
+const nf=v=>String(+v.toFixed(4)).replace(".",",");
+let dirty=false,sent=0,pending=null,sending=false;
+$("rlist").innerHTML=SET.map((b,i)=>{
+  const labels=["Risque par trade (%)","Attente après annonce (s)",`Spread max (${b[7]})`,`Mouvement min (${b[7]})`,`Mouvement max (${b[7]})`];
+  return `<details class="panel bot-r" style="margin-top:10px"><summary><span>${b[0]}</span><span class="mute" id="rs${i}"></span></summary><div class="fields"><label class="sw"><input type="checkbox" id="a${i}" checked> Bot actif</label>`+
+    labels.map((l,k)=>`<label>${l}<input type="number" inputmode="decimal" step="any" min="${+bounds(b)[k][0].toFixed(4)}" max="${+bounds(b)[k][1].toFixed(4)}" id="f${i}_${k}" placeholder="${nf(defs(b)[k])}"></label>`).join("")+"</div></details>";
+}).join("");
+function summaries(){
+  let tot=0;
+  SET.forEach((b,i)=>{const on=$("a"+i).checked,r=+($("f"+i+"_0").value||.25);if(on&&i!==2)tot+=r;$("rs"+i).textContent=on?"actif · "+nf(r)+" %":"EN PAUSE"});
+  $("rtot").textContent=nf(tot)+" %";
+}
+function settingsState(){
+  const ready=!!(valid(lien)&&live&&"cmd" in live);
+  $("rsend").disabled=$("rpause").disabled=!ready||sending;
+  if(ready&&!dirty){
+    const cur=Object.fromEntries(live.regl||[]);
+    SET.forEach((b,i)=>{const base="ORA_"+b[1]+"_"+b[2]+"_";$("a"+i).checked=cur[base+"actif"]!==0;F.forEach((n,k)=>{$("f"+i+"_"+k).value=base+n in cur?cur[base+n]:""})});
+  }
+  summaries();
+  if(!ready){$("rstate").textContent=live&&!("cmd" in live)?"Le VPS n'est pas encore à jour : réglages désactivés.":"En attente du direct : les réglages sont désactivés.";return}
+  if(sent&&live.cmd<sent)$("rstate").textContent="Envoyé. En attente de la confirmation du VPS (quelques minutes). Si rien ne change, le réglage n'est pas appliqué.";
+  else if(sent){$("rstate").textContent="✔ Appliqué par le VPS.";dirty=false}
+  else $("rstate").textContent=live.cmd?"Réglages du VPS chargés (dernier envoi : "+short.format(live.cmd*1000)+").":"Les bots utilisent leurs valeurs d'origine.";
+}
+function build(){
+  const lines=[],changes=[];
+  for(const [i,b] of SET.entries()){
+    const on=$("a"+i).checked,v=[];
+    for(let k=0;k<5;k++){
+      const el=$("f"+i+"_"+k);
+      if(el.validity.badInput)return {error:b[0]+" : valeur illisible."};
+      const x=el.value;
+      if(x!==""){const [lo,hi]=bounds(b)[k];if(!(+x>=lo-1e-9&&+x<=hi+1e-9))return {error:b[0]+" : "+F[k]+" doit être entre "+nf(lo)+" et "+nf(hi)+"."}}
+      v.push(x===""?"":String(+(+x).toFixed(4)));
+    }
+    if(+(v[3]||b[5])>=+(v[4]||b[6]))return {error:b[0]+" : le mouvement min doit être sous le max."};
+    lines.push([b[1],b[2],on?1:0,...v].join(","));
+    const diff=v.map((x,k)=>x===""?null:F[k]+" "+nf(+x)).filter(Boolean);
+    if(!on)diff.unshift("EN PAUSE");
+    if(diff.length)changes.push(b[0]+" : "+diff.join(", "));
+  }
+  return {lines,changes};
+}
+function ask(){
+  const r=build();$("rsum").hidden=false;
+  if(r.error){$("rsum").textContent=r.error;$("rok").hidden=$("rcancel").hidden=true;pending=null;return}
+  pending=r.lines;
+  $("rsum").innerHTML="À appliquer sur le VPS :<br>"+(r.changes.map(esc).join("<br>")||"toutes les valeurs d'origine, tous les bots actifs");
+  $("rok").hidden=$("rcancel").hidden=false;$("rok").scrollIntoView({block:"center"});
+}
+const closeAsk=()=>{pending=null;$("rsum").hidden=$("rok").hidden=$("rcancel").hidden=true};
+$("rlist").addEventListener("input",()=>{dirty=true;closeAsk();summaries()});
+$("rsend").addEventListener("click",ask);
+$("rpause").addEventListener("click",()=>{dirty=true;SET.forEach((b,i)=>$("a"+i).checked=false);summaries();ask()});
+$("rcancel").addEventListener("click",closeAsk);
+$("rok").addEventListener("click",async()=>{
+  if(!pending||sending)return;
+  const lignes=pending.join("|"),[url,cle]=lien.split("#cle=");
+  sending=true;closeAsk();settingsState();
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),25000);
+  try{
+    const r=await fetch(url,{method:"POST",body:JSON.stringify({cle,lignes}),credentials:"omit",signal:stop.signal}),d=await r.json();
+    if(!d.id)throw new Error(d.erreur||"réponse inattendue");
+    sent=d.id;settingsState();
+  }catch(e){$("rsum").hidden=false;$("rsum").textContent="Envoi non confirmé ("+e.message+"). Regarde dans quelques minutes si le VPS l'a appliqué avant de réessayer."}
+  clearTimeout(timer);
+  sending=false;$("rsend").disabled=$("rpause").disabled=false;
+});
+
+let lien="",busy=false;
+try{lien=localStorage.getItem("ora_lien")||""}catch(e){}
+const valid=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec#cle=[\w-]{20,}$/.test(u);
+function setup(msg){$("setup").hidden=false;status(msg)}
+async function connect(){
+  if(!valid(lien))return setup("Lien d'accès à renseigner.");
+  if(busy)return;busy=true;
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),20000);
+  try{
+    const [url,cle]=lien.split("#cle="),r=await fetch(url,{method:"POST",body:JSON.stringify({cle,lire:1}),cache:"no-store",credentials:"omit",signal:stop.signal}),t=(await r.text()).trim();
+    if(t.includes('"cle refusee"'))setup("Lien refusé par le script : recolle-le.");
+    else if(t==="AUCUN")status("Connecté. Aucun relevé du VPS depuis 3 jours.");
+    else{const d=JSON.parse(t);$("setup").hidden=true;if(live&&d.t<=live.t)render();else take(d)}
+  }catch(e){status("Lecture impossible pour l'instant."+(live?" Dernières données conservées.":""))}
+  clearTimeout(timer);busy=false;
+}
+$("ok").addEventListener("click",()=>{const u=$("lien").value.trim();if(!valid(u))return status("Ce lien n'a pas la bonne forme.");lien=u;try{localStorage.setItem("ora_lien",u)}catch(e){}$("lien").value="";status("Connexion…");connect()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)connect()});
+
+// cœur holographique (décor)
+const cv=$("orb"),g=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const PTS=Array.from({length:420},(_,i)=>{const y=1-2*(i+.5)/420,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
+function orb(ms){
+  const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);
+  if(w){
+    if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+    const t=ms/1000,cx=w/2,cy=h/2,R=Math.min(w,h)*.43,a=t*.28;
+    const halo=g.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.2);halo.addColorStop(0,"rgba(34,228,255,.03)");halo.addColorStop(.7,"rgba(34,228,255,.13)");halo.addColorStop(1,"rgba(179,102,255,0)");
+    g.fillStyle=halo;g.fillRect(0,0,w,h);
+    for(const [x,y,z] of PTS){
+      const X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a),k=(Z+1)/2,wave=1+.035*Math.sin(t*2+y*7);
+      g.fillStyle=y>0?`rgba(179,102,255,${.12+k*.7})`:`rgba(34,228,255,${.12+k*.7})`;
+      g.beginPath();g.arc(cx+X*R*wave,cy+y*R*wave,.5+k*1.3,0,7);g.fill();
+    }
+    g.lineWidth=1.5;
+    [[1.1,.5,"#22e4ff",1.7],[1.17,-.33,"#b366ff",1.1],[.7,.8,"#22e4ff",4.6]].forEach(([s,v,c,len])=>{g.strokeStyle=c;g.shadowColor=c;g.shadowBlur=10;g.beginPath();g.arc(cx,cy,R*s,t*v,t*v+len);g.stroke()});
+    g.shadowBlur=0;
+    g.fillStyle="rgba(3,6,13,.62)";g.beginPath();g.arc(cx,cy,R*.64,0,7);g.fill();
+  }
+  if(!calm&&!document.hidden&&!$("tableau").hidden)requestAnimationFrame(orb);else running=false;
+}
+let running=false;
+function spin(){if(!running){running=true;requestAnimationFrame(orb)}}
+
+function show(v){
+  v=["calendrier","tests","reglages"].includes(v)?v:"tableau";
+  for(const s of ["tableau","calendrier","tests","reglages"]){$(s).hidden=s!==v;$("t-"+s).removeAttribute("aria-current")}
+  $("t-"+v).setAttribute("aria-current","page");scrollTo(0,0);if(v==="tableau")spin();
+}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){filter=b.dataset.f;calendar()}});
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){show(b.dataset.v);history.replaceState(null,"","#"+b.dataset.v)}});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();bots();calendar();spin()}});
+tick();bots();calendar();risk();summaries();show(location.hash.slice(1));connect();
+setInterval(tick,1000);setInterval(()=>{render();connect()},60000);
+</script>
+</body>
+</html>
