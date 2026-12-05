@@ -75,21 +75,6 @@ button:focus-visible{outline:2px solid var(--mg);outline-offset:2px}
 nav{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:rgba(5,12,24,.9);box-shadow:0 0 24px rgba(34,228,255,.2)}
 nav button{flex:auto;min-width:0;font:700 9.5px var(--disp);letter-spacing:.03em;text-transform:uppercase;background:none;border:0;border-radius:9px;color:var(--mute);padding:13px 4px}
 nav button[aria-current="page"]{color:#fff;background:linear-gradient(90deg,rgba(34,228,255,.28),rgba(179,102,255,.28));text-shadow:0 0 10px var(--cy)}
-.ag{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-.ag div{position:relative;text-align:center;padding:10px 2px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-width:0;--c:var(--cy)}
-.ag i{display:block;width:34px;height:30px;margin:0 auto 6px;border-radius:11px;background:var(--c);opacity:.35}
-.ag i::before,.ag i::after{content:"";display:inline-block;width:4px;height:10px;margin:9px 3px 0;border-radius:2px;background:#03060d}
-.ag span{font:700 9px var(--disp);letter-spacing:.04em;color:var(--mute);text-transform:uppercase}
-.ag .on{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}.ag .on i{opacity:1;animation:bob .9s ease-in-out infinite}.ag .on span{color:#fff}.ag .done i{opacity:1}
-@keyframes bob{50%{transform:translateY(-4px)}}
-#spark{display:block;width:100%;height:96px;margin:10px 0 4px}
-.vol{height:8px;background:rgba(34,228,255,.13);position:relative;margin-top:6px;border-radius:4px;overflow:hidden}.vol i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mg))}
-.think{margin:8px 0 0;max-height:190px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;color:var(--mute);border-left:2px solid var(--c,var(--cy));padding-left:10px}
-.rep{margin:6px 0 0;overflow-wrap:anywhere}.rep b{color:var(--c,var(--cy));font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.08em}
-.sig{margin-top:10px}.sig summary{cursor:pointer}.sig .tete{display:inline-flex;justify-content:space-between;width:calc(100% - 22px);gap:8px;vertical-align:top}
-.verdict{font:700 10px var(--disp);letter-spacing:.12em;border:1px solid currentColor;border-radius:4px;padding:1px 7px;color:var(--am)}.verdict.ACHETER{color:var(--gr)}.verdict.PASSER{color:var(--rd)}
-.niv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}.niv span{display:block;font-size:9.5px;color:var(--mute)}.niv b{font:700 12px var(--disp)}
-nav button{letter-spacing:0;font-size:9px;padding:13px 2px}
 </style>
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
@@ -185,21 +170,6 @@ nav button{letter-spacing:0;font-size:9px;padding:13px 2px}
   </div>
 </section>
 
-<section id="salle" hidden>
-  <div class="note" id="sstate" role="status">En attente de la connexion.</div>
-  <div class="ag" id="agents">
-    <div data-a="scanner" style="--c:#35ffa6"><i></i><span>Scanner</span></div><div data-a="news" style="--c:#6f7bff"><i></i><span>News</span></div>
-    <div data-a="trader" style="--c:#ffa14d"><i></i><span>Trader</span></div><div data-a="sceptique" style="--c:#ff5d7a"><i></i><span>Sceptique</span></div>
-  </div>
-  <h2>Radar des paires · 15 min</h2>
-  <div class="panel" id="smarche"><div class="mute">En attente du Mac.</div></div>
-  <h2>Réflexion en direct</h2>
-  <div class="panel" id="sflux"><div class="mute">Aucune analyse en cours. Les agents se réveillent au prochain signal.</div></div>
-  <h2>Trades fictifs</h2>
-  <div class="stats" id="sstats"></div>
-  <div id="slist"></div>
-  <p class="note">À blanc : aucun ordre n'est envoyé. Sur 3 ans de passé, le scanner seul est perdant (−0,25 R par trade en prenant le meilleur signal parmi 7 paires, frais en partie estimés, 4 582 trades). Le test cherche à savoir si le filtre des agents change ça.</p>
-</section>
 <section id="reglages" hidden>
   <div class="note" id="rstate" role="status">En attente du direct : les réglages sont désactivés.</div>
   <h2>Réglages des bots</h2>
@@ -213,7 +183,7 @@ nav button{letter-spacing:0;font-size:9px;padding:13px 2px}
   <p class="mute">Compte démo uniquement. Un champ vide garde la valeur d'origine. La pause bloque les nouvelles entrées ; une position déjà ouverte reste gérée par son stop suiveur. Le VPS lit les réglages environ chaque minute.</p>
 </section>
 </main>
-<nav><button id="t-tableau" data-v="tableau">Cockpit</button><button id="t-calendrier" data-v="calendrier">Calendrier</button><button id="t-salle" data-v="salle">Salle IA</button><button id="t-tests" data-v="tests">Tests</button><button id="t-reglages" data-v="reglages">Réglages</button></nav>
+<nav><button id="t-tableau" data-v="tableau">Cockpit</button><button id="t-calendrier" data-v="calendrier">Calendrier</button><button id="t-tests" data-v="tests">Tests</button><button id="t-reglages" data-v="reglages">Réglages</button></nav>
 
 <script>
 const RAW=`2026-12-07 10:15|GBP|0|Discours du gouverneur de la BoE
@@ -468,49 +438,6 @@ let parti=0;
 document.addEventListener("visibilitychange",()=>{if(document.hidden){parti=Date.now();return}if(lien&&parti&&Date.now()-parti>3e5)location.reload();else connect()});
 pret();
 
-// salle IA : état publié par le Mac, lu via le même script Google
-let sData=null,sTimer=0,sBusy=false,sVu="";
-const prix=v=>Number(v).toLocaleString("fr-FR",{maximumSignificantDigits:6}),rr=v=>(v>0?"+":"")+Number(v).toFixed(2).replace(".",",")+" R";
-const NOMS={news:["News","#6f7bff"],trader:["Trader","#ffa14d"],sceptique:["Sceptique","#ff5d7a"]};
-const champs=o=>Object.entries(o||{}).map(([k,v])=>`<p class="rep"><b>${esc(k.replace(/_/g," "))}</b><br>${esc(v)}</p>`).join("");
-function salleRender(){
-  const d=sData,scan=d.marche||[],m=scan[0],en=d.encours,age=Date.now()/1000-d.t,frais=age<200;
-  $("sstate").textContent=frais?"● Mac connecté · mis à jour il y a "+Math.max(0,Math.round(age))+" s":"▲ Mac hors ligne ou en veille · dernières données du "+short.format(d.t*1000);
-  $("sstate").style.color=frais?"var(--gr)":"var(--am)";
-  document.querySelectorAll("#agents div").forEach(el=>{const a=el.dataset.a,actif=frais&&(en&&en.agent!=="fini"?en.agent===a:a==="scanner");el.className=actif?"on":en&&en.agents[a]&&en.agents[a].reponse?"done":""});
-  if(m){
-    const c=m.courbe.map(Number),lo=Math.min(...c,m.cassure),hi=Math.max(...c,m.cassure),y=v=>90-(v-lo)/(hi-lo||1)*84;
-    $("smarche").innerHTML=`<div class="row"><div><strong>${esc(m.nom)}</strong> · la plus proche d'un signal</div><div class="r">${prix(m.prix)} $</div></div><svg id="spark" viewBox="0 0 300 96" preserveAspectRatio="none" role="img" aria-label="Prix des 24 dernières heures"><line x1="0" x2="300" y1="${y(m.cassure)}" y2="${y(m.cassure)}" stroke="#ffc24d" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="#22e4ff" stroke-width="1.8" vector-effect="non-scaling-stroke" points="${c.map((v,i)=>(i*300/(c.length-1||1)).toFixed(1)+","+y(v).toFixed(1)).join(" ")}"/></svg><div class="mute">Ligne orange : cassure à ${prix(m.cassure)} $</div><div class="row"><div>Volume de la dernière bougie</div><div class="r">${Number(m.volume).toFixed(1).replace(".",",")} × (seuil ${Number(m.seuil)} ×)</div></div><div class="vol"><i style="width:${Math.min(100,m.volume/m.seuil*100)}%"></i></div>`+scan.slice(1).map(p=>`<div style="margin-top:10px"><div class="row" style="border:0;padding:0"><div>${esc(p.nom)} · ${prix(p.prix)} $</div><div class="r mute">vol. ${Number(p.volume).toFixed(1).replace(".",",")} ×${p.prix>p.cassure?" · cassure":""}</div></div><div class="vol" style="height:4px"><i style="width:${Math.min(100,p.volume/p.seuil*100)}%"></i></div></div>`).join("");
-  }
-  if(en){
-    $("sflux").innerHTML=(en.fictif?'<div class="verdict">ESSAI SUR UN SIGNAL FICTIF</div>':"")+`<div class="mute"><strong>${esc(en.paire)}</strong> · achat étudié à ${prix(en.entree)} $ · ${Number(en.titres)} titres d'actualité lus</div>`+Object.entries(NOMS).filter(([k])=>en.agents[k]).map(([k,[nom,col]])=>{const a=en.agents[k];return `<div style="--c:${col};margin-top:14px"><strong style="color:${col}">${nom}${a.reponse?"":' <span class="cur"></span>'}</strong>${a.pense?`<div class="think">${esc(a.pense)}</div>`:""}${champs(a.reponse)}</div>`}).join("");
-    document.querySelectorAll("#sflux .think").forEach(t=>t.scrollTop=t.scrollHeight);
-  }else $("sflux").innerHTML='<div class="mute">Aucune analyse en cours. Les agents se réveillent au prochain signal.</div>';
-  const st=d.stats||{};
-  $("sstats").innerHTML=[["Tous les signaux",st.nA,st.A],["Filtrés par l'IA",st.nB,st.B]].map(([t,n,v])=>`<div class="panel"><span class="mute">${t}</span><b style="color:${v>0?"var(--gr)":v<0?"var(--rd)":"var(--ink)"}">${v==null?"—":rr(v)}</b><span class="mute">${Number(n||0)} trades terminés</span></div>`).join("");
-  const cle=JSON.stringify(d.signaux);
-  if(cle===sVu)return;sVu=cle;
-  const ouverts=new Set([...document.querySelectorAll("#slist details[open]")].map(x=>x.dataset.t));
-  $("slist").innerHTML=(d.signaux||[]).map(x=>{const v=x.verdict||x.statut.toUpperCase();return `<details class="panel sig" data-t="${Number(x.t)}"${ouverts.has(String(x.t))?" open":""}><summary><span class="tete"><span>${esc(x.paire)} · ${short.format(x.t)} <span class="verdict ${esc(v)}">${esc(v)}</span></span><span style="color:${(x.r??x.latent)<0?"var(--rd)":"var(--gr)"}">${x.r!=null?rr(x.r):x.latent!=null?rr(x.latent)+" en cours":""}</span></span></summary><div class="niv"><div><span>Entrée</span><b>${prix(x.entree)}</b></div><div><span>Stop</span><b style="color:var(--rd)">${prix(x.stop)}</b></div><div><span>Objectif</span><b style="color:var(--gr)">${prix(x.objectif)}</b></div></div>${Object.entries(NOMS).filter(([k])=>x[k]).map(([k,[nom,col]])=>`<div style="--c:${col};margin-top:12px"><strong style="color:${col}">${nom}</strong>${champs(x[k])}</div>`).join("")}</details>`}).join("")||'<div class="panel" style="margin-top:10px"><span class="mute">Aucun signal pour l\'instant.</span></div>';
-}
-async function salleLoop(){
-  clearTimeout(sTimer);
-  if($("salle").hidden||document.hidden||sBusy)return;
-  let attente=5000;
-  if(valid(lien)){
-    sBusy=true;
-    const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),20000);
-    try{
-      const [url,cle]=lien.split("#cle="),r=await fetch(url,{method:"POST",body:JSON.stringify({cle,salleLire:1}),cache:"no-store",credentials:"omit",signal:stop.signal}),d=await r.json();
-      if(d.t){sData=d;salleRender();attente=d.encours&&d.encours.agent!=="fini"?3000:15000}
-      else{$("sstate").textContent=d.vide?"Connecté. Le Mac n'a encore rien envoyé.":"Le script Google n'est pas encore à jour pour la salle.";attente=15000}
-    }catch(e){$("sstate").textContent="Lecture impossible pour l'instant.";attente=15000}
-    clearTimeout(timer);sBusy=false;
-  }else $("sstate").textContent="Connecte-toi avec Face ID (en haut) pour voir la salle.";
-  clearTimeout(sTimer);sTimer=setTimeout(salleLoop,attente);
-}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)salleLoop()});
-
 // cœur holographique (décor)
 const cv=$("orb"),g=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const PTS=Array.from({length:420},(_,i)=>{const y=1-2*(i+.5)/420,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
@@ -538,9 +465,9 @@ let running=false;
 function spin(){if(!running){running=true;requestAnimationFrame(orb)}}
 
 function show(v){
-  v=["calendrier","salle","tests","reglages"].includes(v)?v:"tableau";
-  for(const s of ["tableau","calendrier","salle","tests","reglages"]){$(s).hidden=s!==v;$("t-"+s).removeAttribute("aria-current")}
-  $("t-"+v).setAttribute("aria-current","page");scrollTo(0,0);if(v==="tableau")spin();if(v==="salle")salleLoop();
+  v=["calendrier","tests","reglages"].includes(v)?v:"tableau";
+  for(const s of ["tableau","calendrier","tests","reglages"]){$(s).hidden=s!==v;$("t-"+s).removeAttribute("aria-current")}
+  $("t-"+v).setAttribute("aria-current","page");scrollTo(0,0);if(v==="tableau")spin();
 }
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){filter=b.dataset.f;calendar()}});
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){show(b.dataset.v);history.replaceState(null,"","#"+b.dataset.v)}});
